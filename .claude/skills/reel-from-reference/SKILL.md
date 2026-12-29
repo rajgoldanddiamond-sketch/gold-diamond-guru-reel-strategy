@@ -15,6 +15,18 @@ Items marked **[test]** are working opinions, not proven facts.
 - **Abhi approves:** the LOCKED script, the voice, and the rough version.
 - **Advocate checks:** anything about law, police or a named case, before the lock.
 
+## When Abhi shares a reel
+Start without being asked: do steps 1 to 4, write a new script in our own words, and send the lock message at the end of this file. After LOCKED, carry on to the video.
+
+## Pick the best, not the most
+There will always be many skills, tools and styles. For each job (script, voice, pictures, movement, sound, edit):
+1. List what we already have that works. Use it unless there is a clear weakness.
+2. Compare at most three options on: result quality for this story, Kannada support, time on our laptop, cost, licence.
+3. Try the likely winner on one 5-second scene from the real reel, next to our current way.
+4. Keep one and say why in a line. Record the loser too, so it is not tried again.
+
+Stars and claims are not proof; our own side-by-side test is. Before installing an open-source project: check the licence allows business use, that it is active, read its install steps and scripts, and keep it in its own folder. Never give it passwords or account access.
+
 ## Step 1. Understand the shared reel
 Watch it with sound, then again without. Write one page:
 
