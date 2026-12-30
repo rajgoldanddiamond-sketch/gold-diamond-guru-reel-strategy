@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Reel approval desk</title>
+<meta name="claude:search" content="A video review app for short reels. Add a video, watch it, pin comments to an exact second, tick to approve, upload a new cut, see which reels are being edited or ready to upload, and keep Instagram, Facebook and YouTube captions with a posted checklist. Dark screening-room look in black and gold. Also known as a video approval board or a simple Frame.io.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0c0b0a;--panel:#1a1815;--line:#3a352c;--ink:#f8f4ea;--soft:#b9b1a1;--gold:#f3c544;--ok:#6fd08c;--fix:#ff9a76}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Anek Kannada",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:var(--gold);color:#17130a}
+header .w{display:flex;align-items:center;gap:12px;padding-block:10px}
+h1{font-size:24px;line-height:1.05;font-weight:800;margin:0;flex:1}
+h2{font-size:32px;line-height:1.1;font-weight:800;margin:0;overflow-wrap:anywhere}
+h3{font-size:19px;line-height:1.2;margin:0 0 10px}
+p{margin:0}
+button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+header button{background:#17130a;color:var(--ink);border-color:#17130a}
+.gold{background:var(--gold);color:#17130a;border-color:var(--gold)}
+input,textarea{font:inherit;width:100%;background:#0c0b0a;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:96px;display:block}
+label{display:block;font-weight:600;margin-bottom:4px}
+.soft{color:var(--soft);font-size:15px}
+#msg{background:#4a2417;padding:10px 0}
+#msg .w{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding-block:12px 8px}
+#tabs button{flex:none;border-color:transparent;color:var(--soft);padding-inline:12px}
+#tabs [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#strip{display:flex;gap:12px;overflow-x:auto;padding:4px 4px 16px;margin-inline:-4px}
+.tile{flex:none;width:104px;padding:0;display:block;border:0;text-align:start;font-weight:400;font-size:14px}
+.tile .pic{display:block;position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#2a2620;border:2px solid transparent}
+.tile[aria-current=true] .pic{border-color:var(--gold)}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
+.tile b{position:absolute;inset:auto 0 0 0;padding:3px 6px;font-size:13px;background:#0c0b0ae0}
+.tile .n{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-review{color:var(--gold)}.s-changes{color:var(--fix)}.s-editing{color:#a9c8ff}.s-approved,.s-posted{color:var(--ok)}
+#desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;padding-block:20px 32px}
+#stage{position:relative;background:#000;border-radius:10px;overflow:hidden;display:flex;justify-content:center;max-height:76vh}
+#vid{width:100%;max-height:76vh;aspect-ratio:9/16;object-fit:contain;display:block}
+#guide{position:absolute;inset:0;margin:auto;aspect-ratio:9/16;height:100%;max-width:100%;pointer-events:none}
+#guide i{position:absolute;background:#ff5a3c55;font-size:13px;font-style:normal;font-weight:600;padding:6px;overflow:hidden}
+#wait{aspect-ratio:9/16;max-height:60vh;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft);max-width:340px}
+#marks{position:relative;height:32px;margin:8px 0;background:var(--panel);border-radius:6px;cursor:pointer}
+#head{position:absolute;inset-block:0;width:2px;background:#fff;pointer-events:none}
+#marks button{position:absolute;top:4px;width:24px;height:24px;min-height:0;padding:0;margin-left:-12px;border-radius:50%;background:var(--fix);color:#17130a;font-size:13px;border:0}
+#marks button.done{background:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gap{margin-top:16px}
+#ok{width:100%;min-height:60px;font-size:20px}
+#ok.on{background:var(--ok);border-color:var(--ok);color:#0c1a10}
+section{border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+ul{list-style:none;margin:0;padding:0}
+#notes li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+#notes .t{min-height:44px;padding:6px 10px;color:var(--gold)}
+#notes p{padding-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+#notes .done p{color:var(--soft);text-decoration:line-through}
+#notes li div{display:flex;gap:4px}
+#notes li div button{padding-inline:10px;font-size:14px}
+#checks li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:6px 0}
+#checks .g{color:var(--ok);font-weight:800}#checks .b{color:var(--fix);font-weight:800}
+#post{background:var(--panel);padding-block:32px}
+#plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px;margin-top:20px}
+#plats textarea{min-height:170px}
+.over{color:var(--fix)}
+#empty{padding-block:56px;max-width:640px}
+#empty ol{padding-left:20px;margin:16px 0 24px}
+#empty h2{font-size:40px}
+#bar{display:none;position:fixed;inset:auto 0 0 0;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);z-index:5}
+#bar button{flex:1;min-height:52px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-block:8px}#chips button{flex:none;border-radius:22px;padding-inline:14px}
+#more dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}#more dt{color:var(--soft)}#more dd{margin:0;overflow-wrap:anywhere}
+#plats input{margin-bottom:0}#plats label:not(:first-of-type){margin-top:12px}
+@media(max-width:640px){#desk{grid-template-columns:minmax(0,1fr);gap:16px}h1{font-size:20px}h2{font-size:26px}#empty h2{font-size:32px}#desk{display:flex;flex-direction:column;padding-bottom:16px}#desk>div{display:contents}#desk>div>*{order:3}#stage,#marks{order:0!important}#form{order:1!important;border:0;padding:0;margin:0}#hd{order:2!important;margin-top:8px}#left,#gt{order:4!important}#stage,#vid{max-height:54vh}#strip{padding-bottom:4px}.tile{width:104px}#bar{display:flex}body{padding-bottom:84px}#notes li{grid-template-columns:auto 1fr}#notes li div{grid-column:1/-1}}
+</style></head><body>
+<header><div class="w"><h1>Reel approval desk</h1><claude-share></claude-share><button id="add" disabled>Add video</button></div></header>
+<input type="file" id="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+<div id="msg" role="status" hidden><div class="w"><span id="msgt"></span><button id="msgx">Close</button></div></div>
+<main>
+<div class="w" id="load"><p class="gap" id="loadt">Opening your reels…</p></div>
+<div class="w" id="empty" hidden><h2>No reels here yet</h2>
+<ol><li>Add a small review copy of a reel (MP4, up to 32 MB).</li><li>Watch it, and pause to comment on the exact second that needs work.</li><li>Tick it when it is right. It moves to Ready to upload, then upload the full-quality file from the laptop.</li></ol>
+<button class="gold" id="add2">Add the first video</button></div>
+<div id="app" hidden>
+<div class="w"><div id="tabs" role="group" aria-label="Filter reels"></div><div id="strip"></div><p class="soft" id="none" hidden>No reels in this group.</p></div>
+<div id="one">
+<div class="w" id="desk">
+<div><div id="stage"><video id="vid" controls playsinline preload="metadata"></video><p id="wait" hidden>The first cut is still being edited. It will appear here when it is ready to watch.</p><div id="guide" hidden><i style="inset:0 0 auto 0;height:12%">Top bar</i><i style="inset:auto 0 0 0;height:20%">Name and caption</i><i style="right:0;top:45%;width:16%;height:35%">Buttons</i></div></div>
+<div id="marks" aria-label="Comments on the timeline"><span id="head"></span></div>
+<div class="row" id="left"><button id="gb" aria-pressed="false">Show Instagram cover-up areas</button><button id="save" hidden>Save review copy</button></div>
+<p class="soft gap" id="gt" hidden>Red areas are where Instagram's own buttons and text sit, approximately. Keep subtitles and faces clear of them.</p></div>
+<div><div id="hd"><p id="st"></p><h2 id="ti"></h2><p class="soft" id="sub"></p>
+<div class="gap"><button id="ok" class="gold">✓ Approve this reel</button><p class="soft" id="okt" style="margin-top:6px"></p><button id="next" hidden>Next reel to review</button></div></div>
+<section id="form"><h3>What should change?</h3><label for="note">Comment at <span id="at">0:00</span></label>
+<textarea id="note" placeholder="Example: subtitle is wrong here, make it bigger"></textarea>
+<div id="chips" role="group" aria-label="Quick comments"></div>
+<div class="row"><button id="send" class="gold">Add at this second</button><button id="sendall">Add for whole video</button></div></section>
+<section id="nsec"><h3>Comments</h3><ul id="notes"></ul>
+<div class="row gap"><button id="copy" hidden>Copy changes for Claude</button><button id="newv">Upload corrected video</button></div></section>
+<section id="checksec"><h3>Video check</h3><ul id="checks"></ul></section>
+<section id="more"><h3>Details</h3><dl id="dl"></dl></section>
+</div></div>
+<div id="post"><div class="w"><h3 style="font-size:26px">Post it</h3><p class="soft" id="postt"></p><div id="plats"></div>
+<div class="row" style="margin-top:32px"><button id="ren">Rename</button><button id="del">Delete reel</button></div>
+<div id="renb" class="gap" hidden><label for="name">Reel name</label><input id="name"><div class="row" style="margin-top:8px"><button id="names" class="gold">Save name</button></div></div></div></div>
+</div></div></main>
+<div id="bar" hidden><button id="bc">Comment</button><button id="bo" class="gold">✓ Approve</button></div>
+<script>{
+const $=i=>document.getElementById(i),MB=1048576;
+const LABEL={editing:'Being edited',review:'To review',changes:'Changes asked',approved:'Ready to upload',posted:'Posted'};
+const PLATS=[
+ {k:'instagram',n:'Instagram',max:2200,url:'https://www.instagram.com/',l:'Open Instagram',min:3,top:900},
+ {k:'facebook',n:'Facebook',max:63206,url:'https://business.facebook.com/',l:'Open Business Suite',min:3,top:90},
+ {k:'youtube',n:'YouTube Shorts',max:5000,url:'https://www.youtube.com/upload',l:'Open YouTube upload',min:1,top:180,title:1},
+ {k:'other',n:'Other platform',max:5000,min:0,top:1e9}];
+let db,assets,dl,reels=[],notes=[],cur=null,shown='',tab='all',gotR=false,gotN=false,busy=false,forV=null,delArm=0;
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const clock=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+const day=s=>s?new Date(s).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+const say=t=>{$('msgt').textContent=t;$('msg').hidden=!t};
+const src=id=>'/_blob/'+id;
+const reel=()=>reels.find(r=>r.id===cur);
+const mine=id=>notes.filter(n=>n.reel===id).sort((a,b)=>(a.v||1)-(b.v||1)||(a.t??-1)-(b.t??-1)||(a.at<b.at?-1:1));
+const open=id=>mine(id).filter(n=>!n.done);
+const chain={};
+function write(path,op,data){ // one write at a time per document
+ const p=(chain[path]||Promise.resolve()).then(()=>op==='delete'?db.doc(path).delete():db.doc(path)[op](data));
+ chain[path]=p.catch(()=>{});
+ return p.catch(e=>{say(e?.code==='quota_exceeded'?'Storage is full. Delete some old reels, then try again.':'That did not save. Check your connection and try again.');throw e})}
+const patch=(id,d)=>write('reels/'+id,'update',{...d,updated:new Date().toISOString()});
+
+/* ---- reading a video: length, size, light and sound ---- */
+async function inspect(url,blob){
+ const v=el('video',{muted:true,playsInline:true,preload:'auto',src:url}),o={};
+ const ev=(n,ms=12000)=>new Promise((y,x)=>{const t=setTimeout(()=>x(Error('slow')),ms);v.addEventListener(n,()=>{clearTimeout(t);y()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);x(Error('unreadable'))},{once:true})});
+ try{await ev('loadedmetadata');
+  if(!isFinite(v.duration)){const w=ev('durationchange');v.currentTime=1e7;await w}
+  o.dur=isFinite(v.duration)?v.duration:0;o.w=v.videoWidth;o.h=v.videoHeight;
+  const c=el('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=360;c.height=Math.round(360*(o.h||640)/(o.w||360));
+  let sum=0,n=0;
+  for(const f of[.08,.35,.65,.9]){const w=ev('seeked');v.currentTime=Math.max(.05,o.dur*f);await w;x.drawImage(v,0,0,c.width,c.height);
+   const d=x.getImageData(0,0,c.width,c.height).data;let s=0,k=0;for(let i=0;i<d.length;i+=64){s+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];k++}sum+=s/k;n++;
+   if(n===1)o.poster=await new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+  o.light=Math.round(sum/n)}catch(e){o.err=e.message}
+ v.removeAttribute('src');v.load();
+ if(blob)try{const a=new (window.OfflineAudioContext)(1,1,44100),b=await a.decodeAudioData(await blob.arrayBuffer()),d=b.getChannelData(0);let s=0,k=0,p=0;for(let i=0;i<d.length;i+=7){const q=d[i];s+=q*q;k++;p=Math.max(p,Math.abs(q))}
+  o.rms=Math.round(200*Math.log10(Math.sqrt(s/k)||1e-5))/10;o.peak=Math.round(200*Math.log10(p||1e-5))/10}catch{o.rms=null}
+ return o}
+function facts(r){const c=[],a=(g,t)=>c.push([g,t]);
+ if(r.w){const ok=Math.abs(r.w/r.h-9/16)<.02;a(ok,ok?'Full-screen vertical (9:16)':`Not 9:16. This is ${r.w} × ${r.h}, so apps will crop it or add bars`);
+  a(Math.min(r.w,r.h)>=1080||null,Math.min(r.w,r.h)>=1080?`Full HD, ${r.w} × ${r.h}`:`Small review copy, ${r.w} × ${r.h}. Upload the full-quality file from the laptop`)}
+ if(r.dur){const no=PLATS.filter(p=>p.k!=='other'&&(r.dur<p.min||r.dur>p.top)).map(p=>p.n);a(!no.length,no.length?`${clock(r.dur)} is outside the reel length for ${no.join(' and ')}`:`${clock(r.dur)} long, fits Instagram, Facebook and YouTube Shorts`)}
+ if(r.light!=null)a(r.light>=45&&r.light<=200,r.light<45?'Picture looks dark overall':r.light>200?'Picture looks very bright overall':'Brightness looks normal');
+ if(r.rms!=null)a(r.rms>-26&&r.rms<-8,r.rms<=-55?'No sound heard':r.rms<=-26?'Sound is quiet':r.rms>=-8?'Sound is very loud and may distort':'Sound level looks normal');
+ return c}
+
+/* ---- adding and replacing ---- */
+async function take(f,id){
+ if(!f||busy)return;
+ if(!/^video\/(mp4|webm|quicktime)$/.test(f.type))return say('Please choose an MP4, MOV or WebM video.');
+ if(f.size>32*MB)return say(`This video is ${Math.round(f.size/MB)} MB and the limit is 32 MB. Add a smaller review copy here, and keep the full-quality file on the laptop for posting.`);
+ busy=true;lock();const url=URL.createObjectURL(f);
+ try{say('Checking the video…');const m=await inspect(url,f);
+  if(m.err==='unreadable')throw{message:'This browser cannot play that video. Export it as MP4 (H.264) and add it again.'};
+  say(`Uploading ${(f.size/MB).toFixed(1)} MB… keep this page open.`);
+  const a=await assets.upload(f);let poster='';if(m.poster)try{poster=(await assets.upload(m.poster)).id}catch{}
+  const now=new Date().toISOString(),d={asset:a.id,poster,file:f.name,size:f.size,dur:m.dur||0,w:m.w||0,h:m.h||0,light:m.light??null,rms:m.rms??null,status:'review',updated:now};
+  if(id){const r=reels.find(x=>x.id===id),v=(r.v||1)+1;
+   const clear={};PLATS.forEach(p=>clear['post_'+p.k]='');
+   await patch(id,{...d,...clear,v,old:[...(r.old||[]),{asset:r.asset,poster:r.poster||'',v:r.v||1}]})}
+  else{const ref=db.collection('reels').doc();await write('reels/'+ref.id,'set',{...d,title:f.name.replace(/\.\w+$/,'').replace(/[_]+/g,' '),v:1,created:now});tab='all';pick(ref.id)}
+  say('')}
+ catch(e){say(e?.message||'The upload did not finish. Try again.')}
+ finally{URL.revokeObjectURL(url);busy=false;lock();$('file').value=''}}
+const lock=()=>{for(const i of['add','add2','newv'])$(i).disabled=busy||!assets||!db};
+const ask=id=>{forV=id;$('file').click()};
+$('add').onclick=$('add2').onclick=()=>ask(null);$('newv').onclick=()=>ask(cur);
+$('file').onchange=e=>take(e.target.files[0],forV);
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();if(db&&assets)take(e.dataTransfer.files[0],null)});
+$('msgx').onclick=()=>say('');
+
+/* ---- list ---- */
+function pick(id){flush();cur=id;try{history.replaceState(null,'','#r-'+id)}catch{}draw()}
+const tiles=new Map();
+function list(){
+ const n=k=>reels.filter(r=>k==='all'||r.status===k).length;
+ $('tabs').replaceChildren(...['all','review','approved','editing','changes','posted'].map(k=>{const b=el('button',{textContent:(LABEL[k]||'All')+' '+n(k),onclick(){tab=k;const f=reels.filter(r=>k==='all'||r.status===k);if(f.length&&!f.some(r=>r.id===cur))pick(f[0].id);else draw()}});b.setAttribute('aria-pressed',tab===k);return b}));
+ const f=reels.filter(r=>tab==='all'||r.status===tab);$('none').hidden=!!f.length;
+ const want=f.map(r=>{const key=r.asset+r.poster;let t=tiles.get(r.id);
+  if(!t||t.key!==key){const pic=!r.asset&&!r.poster?el('span'):r.poster?el('img',{src:src(r.poster),alt:'',loading:'lazy'}):el('video',{src:src(r.asset)+'#t=1',muted:true,preload:'metadata',tabIndex:-1});
+   const b=el('b'),nm=el('span',{className:'n'});t={key,b,nm,e:el('button',{className:'tile',onclick:()=>pick(r.id)},el('span',{className:'pic'},pic,b),nm)};tiles.set(r.id,t)}
+  t.b.className='s-'+r.status;t.b.textContent=LABEL[r.status]||'';t.nm.textContent=r.title;t.e.title=r.title;t.e.setAttribute('aria-current',r.id===cur);return t.e});
+ const s=$('strip');if(want.length!==s.children.length||want.some((e,i)=>s.children[i]!==e))s.replaceChildren(...want)}
+
+/* ---- one reel ---- */
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{return''}};
+const pend={};
+function flush(){for(const k in pend){clearTimeout(pend[k].t);pend[k].go()}}
+const fields=[];
+function build(){$('plats').replaceChildren(...PLATS.map(p=>{
+ const box=el('div'),mk=(k,l,area,max)=>{const i=el(area?'textarea':'input',{id:'f-'+k}),c=el('span',{className:'soft'});
+  const count=()=>{c.textContent=i.value.length?`${i.value.length} of ${max}`:'';c.className=i.value.length>max?'over':'soft'};
+  i.oninput=()=>{count();const id=cur,val=i.value;clearTimeout(pend[k]?.t);const go=()=>{delete pend[k];patch(id,{[k]:val}).catch(()=>{})};pend[k]={go,t:setTimeout(go,800)}};
+  i.onblur=()=>{if(pend[k]){clearTimeout(pend[k].t);pend[k].go()}};
+  fields.push({k,i,count});return[el('label',{htmlFor:'f-'+k,textContent:l}),i,c]};
+ const cp=el('button',{textContent:'Copy caption',onclick(){copyText($('f-cap_'+p.k).value,cp)}});
+ const done=el('button',{id:'p-'+p.k,onclick(){const r=reel(),on=!r['post_'+p.k],d={['post_'+p.k]:on?new Date().toISOString():''};
+  const any=PLATS.some(q=>q.k===p.k?on:r['post_'+q.k]);d.status=any?'posted':'approved';patch(r.id,d).catch(()=>{})}});
+ box.append(el('h3',{textContent:p.n}),...(p.title?mk('yt_title','Title',0,100):[]),...mk('cap_'+p.k,p.title?'Description':'Caption',1,p.max),
+  el('div',{className:'row',style:'margin-top:8px'},cp,...(p.url?[el('a',{className:'btn',href:p.url,target:'_blank',rel:'noopener',textContent:p.l})]:[]),done));return box}))}
+async function copyText(t,b){const o=b.textContent;if(!t)return;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=o,1600)}
+function draw(){
+ $('load').hidden=true;$('empty').hidden=!!reels.length;$('bar').hidden=!reels.length;$('app').hidden=!reels.length;if(!reels.length)return;
+ if(!reel()){const h=location.hash.slice(3);cur=(reels.find(r=>r.id===h)||reels.find(r=>r.status==='review')||reels[0]).id}
+ list();const r=reel(),key=r.id+r.asset,v=$('vid');
+ if(shown!==key){const other=!shown.startsWith(r.id);shown=key;const has=!!r.asset;$('wait').hidden=has;v.hidden=!has;$('marks').hidden=!has;$('gb').hidden=!has;if(has)v.src=src(r.asset);else{v.removeAttribute('src');v.load();$('guide').hidden=$('gt').hidden=true}v.style.aspectRatio=r.w?`${r.w}/${r.h}`:'9/16';
+  if(other){$('note').value=store('draft-'+r.id);$('renb').hidden=true;disarm()}
+  if(has&&!r.w)late(r)}
+ $('save').hidden=!dl||!r.asset;$('send').hidden=!r.asset;$('checksec').hidden=!r.asset;
+ $('st').textContent=LABEL[r.status];$('st').className='s-'+r.status;$('ti').textContent=r.title;
+ $('sub').textContent=[`Version ${r.v||1}`,r.dur?clock(r.dur):'',r.size?(r.size/MB).toFixed(1)+' MB':'',r.updated?'updated '+day(r.updated):''].filter(Boolean).join(' · ');
+ const ok=r.status==='approved'||r.status==='posted',o=open(r.id).length;
+ $('ok').textContent=ok?'✓ Approved, ready to upload':'✓ Approve this reel';$('ok').className=ok?'on':'gold';$('ok').disabled=r.status==='posted'||r.status==='editing'||!r.asset;
+ $('okt').textContent=r.status==='posted'?'':r.status==='editing'?'You can approve it when the new cut arrives.':ok?'Tap again to take the approval back.':o?`${o} comment${o>1?'s are':' is'} still open.`:'';
+ $('ok').hidden=r.status==='posted';$('bo').hidden=r.status==='posted';$('bo').disabled=$('ok').disabled;$('bo').textContent=ok?'✓ Approved':'✓ Approve';$('bo').style.background=ok?'var(--ok)':'';
+ const nx=nextUp();$('next').hidden=!nx||r.status==='review';
+ $('dl').replaceChildren(...[['Editing note',r.changed],['Review file',r.file],['Full-quality file',r.master||'On the laptop, name not added yet'],['Version',String(r.v||1)],['Length',r.dur?clock(r.dur):''],['Added',day(r.created)],['Approved',ok?day(r.approved):''],...PLATS.map(p=>['Posted to '+p.n,day(r['post_'+p.k])])].filter(x=>x[1]).flatMap(([a,b])=>[el('dt',{textContent:a}),el('dd',{textContent:b})]));
+ $('postt').textContent=ok?'Ready to upload. Use the full-quality file'+(r.master?' "'+r.master+'"':'')+' from the laptop with the caption below, then mark it posted.':'Write captions any time. You can mark it posted after you approve it.';
+ for(const f of fields)if(document.activeElement!==f.i&&!pend[f.k]){f.i.value=r[f.k]||'';f.count()}
+ for(const p of PLATS){const b=$('p-'+p.k),at=r['post_'+p.k];b.textContent=at?'✓ Posted '+day(at):'Mark as posted';b.disabled=!ok;b.style.color=at?'var(--ok)':''}
+ $('checks').replaceChildren(...facts(r).map(([g,t])=>el('li',{},el('span',{className:g===null?'soft':g?'g':'b',textContent:g===null?'–':g?'✓':'!'}),el('span',{textContent:t}))));
+ if(!facts(r).length)$('checks').replaceChildren(el('li',{textContent:'Checking…',style:'display:block'}));
+ const ns=mine(r.id);
+ $('notes').replaceChildren(...ns.map(n=>{const act=(t,f)=>el('button',{textContent:t,onclick:f});
+  return el('li',{className:n.done?'done':''},n.t==null?el('span',{className:'soft t',textContent:'Whole'}):el('button',{className:'t',textContent:clock(n.t),onclick:()=>jump(n)}),
+   el('p',{textContent:n.text+((r.v||1)>(n.v||1)?`  (version ${n.v||1})`:'')}),
+   el('div',{},act(n.done?'Reopen':'Fixed',()=>write('notes/'+n.id,'update',{done:!n.done}).catch(()=>{})),act('Remove',()=>write('notes/'+n.id,'delete').catch(()=>{}))))}));
+ if(!ns.length)$('notes').replaceChildren(el('li',{className:'soft',style:'display:block',textContent:'No comments yet.'}));
+ $('copy').hidden=!ns.some(n=>!n.done);marks()}
+const lateDone=new Set();
+async function late(r){if(lateDone.has(r.asset))return;lateDone.add(r.asset);let b;try{b=await(await fetch(src(r.asset))).blob()}catch{}
+ const u=b?URL.createObjectURL(b):src(r.asset),m=await inspect(u,b);if(b)URL.revokeObjectURL(u);
+ if(!m.w)return $('checks').replaceChildren(el('li',{textContent:'This video could not be checked.',style:'display:block'}));
+ let poster=r.poster||'';if(!poster&&m.poster&&assets)try{poster=(await assets.upload(m.poster)).id}catch{}
+ patch(r.id,{dur:m.dur,w:m.w,h:m.h,light:m.light??null,rms:m.rms??null,poster,...(b?{size:b.size}:{})}).catch(()=>{})}
+const len=()=>{const d=$('vid').duration;return isFinite(d)&&d?d:reel()?.dur||0};
+function marks(){const d=len(),r=reel();$('marks').querySelectorAll('button').forEach(b=>b.remove());if(!d||!r)return;
+ mine(r.id).filter(n=>n.t!=null&&(n.v||1)===(r.v||1)).forEach((n,i)=>{const b=el('button',{className:n.done?'done':'',textContent:i+1,title:n.text,onclick(e){e.stopPropagation();jump(n)}});b.setAttribute('aria-label','Comment at '+clock(n.t));b.style.left=`clamp(12px,${n.t/d*100}%,calc(100% - 12px))`;$('marks').append(b)})}
+const jump=n=>{const v=$('vid');v.pause();v.currentTime=n.t;v.scrollIntoView({block:'nearest'})};
+const tick=()=>{const v=$('vid'),d=len();$('at').textContent=clock(v.currentTime);$('head').style.left=d?v.currentTime/d*100+'%':0};
+for(const e of['timeupdate','seeked','loadedmetadata'])$('vid').addEventListener(e,tick);
+$('vid').addEventListener('loadedmetadata',marks);
+$('vid').addEventListener('error',()=>{if($('vid').src)say('This video could not play here. Upload it again as MP4 (H.264).')});
+$('marks').onclick=e=>{const b=$('marks').getBoundingClientRect();$('vid').currentTime=(e.clientX-b.left)/b.width*len()};
+$('note').onfocus=()=>$('vid').pause();
+$('note').oninput=()=>store('draft-'+cur,$('note').value);
+async function addNote(t){const text=$('note').value.trim(),r=reel();if(!text)return $('note').focus();
+ const b=[$('send'),$('sendall')];b.forEach(x=>x.disabled=true);
+ try{await write('notes/'+db.collection('notes').doc().id,'set',{reel:r.id,v:r.v||1,t,text,done:false,at:new Date().toISOString()});
+  if(cur===r.id)$('note').value='';store('draft-'+r.id,'');if(r.status!=='posted'&&r.status!=='editing')await patch(r.id,{status:'changes'})}catch{}finally{b.forEach(x=>x.disabled=false)}}
+$('send').onclick=()=>addNote(Math.round($('vid').currentTime*10)/10);$('sendall').onclick=()=>addNote(null);
+$('ok').onclick=()=>{const r=reel();patch(r.id,r.status==='approved'?{status:open(r.id).length?'changes':'review',approved:''}:{status:'approved',approved:new Date().toISOString()}).catch(()=>{})};
+$('copy').onclick=()=>{const r=reel();copyText(`Please make these changes to the reel "${r.title}" (file ${r.file||'unknown'}, version ${r.v||1}):\n`+open(r.id).map(n=>`- ${n.t==null?'Whole video':'At '+clock(n.t)}: ${n.text}`).join('\n')+'\nThen add a small review copy of the corrected version to the Reel approval desk.',$('copy'))};
+const nextUp=()=>reels.find(r=>r.status==='review'&&r.id!==cur);
+$('next').onclick=()=>{const n=nextUp();if(n){tab='all';pick(n.id);scrollTo({top:0})}};
+$('bo').onclick=()=>$('ok').click();
+$('bc').onclick=()=>{$('vid').pause();$('note').focus({preventScroll:true});$('form').scrollIntoView({block:'center'})};
+$('chips').append(...['Fix subtitle','Cut this part','Music too loud','Voice too low','Fix colour','Change framing','Stronger hook'].map(t=>el('button',{textContent:t,onclick(){const n=$('note');$('vid').pause();n.value=(n.value.trim()?n.value.trim()+'. ':'')+t;store('draft-'+cur,n.value)}})));
+$('gb').onclick=()=>{const on=$('guide').hidden;$('guide').hidden=!on;$('gt').hidden=!on;$('gb').setAttribute('aria-pressed',on);$('gb').textContent=on?'Hide cover-up areas':'Show Instagram cover-up areas'};
+$('save').onclick=async()=>{const r=reel(),b=$('save');b.disabled=true;b.textContent='Preparing…';
+ try{const x=await fetch(src(r.asset));if(!x.ok)throw 0;const ext=(/\.(mp4|webm|mov)$/i.exec(r.file||'')||['.mp4'])[0];await dl.save({filename:r.title.replace(/[\\/:*?"<>|]/g,' ')+ext,data:await x.blob()})}
+ catch(e){if(e?.code!=='declined')say(e?.code==='not_signed'?'MOV files cannot be saved from here. Use the original file on your computer.':'The video could not be saved here. Open this page in a browser on your computer and try again.')}
+ b.disabled=false;b.textContent='Save review copy'};
+$('ren').onclick=()=>{$('renb').hidden=!$('renb').hidden;$('name').value=reel().title;$('name').focus()};
+$('names').onclick=()=>{const t=$('name').value.trim();if(t)patch(cur,{title:t}).then(()=>$('renb').hidden=true,()=>{})};
+const disarm=()=>{clearTimeout(delArm);delArm=0;$('del').textContent='Delete reel'};
+$('del').onclick=async()=>{if(!delArm){$('del').textContent='Tap again to delete for good';delArm=setTimeout(disarm,4000);return}
+ disarm();const r=reel(),ns=mine(r.id);try{await write('reels/'+r.id,'delete');for(const n of ns)await write('notes/'+n.id,'delete');
+  if(assets)for(const a of[r,...(r.old||[])])for(const i of[a.asset,a.poster])if(i)await assets.delete(i).catch(()=>{})}catch{}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(3);if(h!==cur&&reels.some(r=>r.id===h))pick(h)});
+addEventListener('pagehide',flush);
+build();
+(async()=>{
+ const slow=setTimeout(()=>{$('loadt').textContent='Still trying to reach your reels. Check your connection.'},10000);
+ const use=n=>window.claude?.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('downloads').then(d=>{dl=d;if(reels.length)draw()});
+ use('assets').then(a=>{assets=a;lock()});
+ db=await use('db');
+ if(!db){clearTimeout(slow);$('loadt').textContent='Open this page while signed in to Claude to see your reels.';return}
+ lock();const dead=()=>{clearTimeout(slow);say('Lost the connection to your reels. Reload the page.')};
+ const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+ const go=()=>{if(gotR){clearTimeout(slow);draw()}};
+ db.collection('reels').onSnapshot(s=>{if(s.empty&&s.metadata.fromCache)return;reels=rows(s).sort((a,b)=>(a.created||'')<(b.created||'')?1:-1);gotR=true;go()},dead);
+ db.collection('notes').onSnapshot(s=>{notes=rows(s);go()},dead);
+})();
+}</script></body></html>

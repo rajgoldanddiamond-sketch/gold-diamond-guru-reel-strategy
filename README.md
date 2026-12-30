@@ -12,4 +12,5 @@ Strategy, copy and assets for **Gold & Diamond Guru** (Abhi Raj): Kannada gold a
 | `Facebook_Plan/04_ONE_REEL_ALL_PLATFORMS.md` | One reel → Instagram + Facebook + YouTube Shorts: daily slots, per-platform caption templates, posting pipeline |
 | `Facebook_Plan/assets/FB_cover_1640x624.png` | Facebook cover photo (black and gold, Kannada) |
 | `Covers_fixed/` | Cover images for podcast reels 01–08 |
+| `Reel_Review_App/` | Phone-friendly app to watch, comment on and approve reels, plus the review-copy script and the steps for the editing session |
 | `Podcast_SEO/` | Title, tags and description for the 1-hour Kannada podcast (guest: Mahadesh, Shiva Jewellers, Davangere); `build.py` checks lengths |
